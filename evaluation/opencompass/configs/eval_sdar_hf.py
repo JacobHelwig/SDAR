@@ -13,6 +13,7 @@ with read_base():
     from opencompass.configs.datasets.gsm8k.gsm8k_0shot_v2_gen_17d799 import gsm8k_datasets
     from opencompass.configs.datasets.math.math_prm800k_500_0shot_cot_gen_11c4b5 import math_datasets
     from opencompass.configs.datasets.humaneval.humaneval_gen import humaneval_datasets
+    from opencompass.configs.datasets.livecodebench.livecodebench_v6_academic import LCBCodeGeneration_dataset
     from opencompass.configs.datasets.mbpp.sanitized_mbpp_mdblock_0shot_nocot_gen_a2e416 import sanitized_mbpp_datasets
 
     from opencompass.configs.datasets.MathBench.mathbench_2024_gen_50a320 import (
@@ -83,20 +84,14 @@ summarizer = dict(
 )
 
 # datasets = [*mmlu_datasets, *gsm8k_datasets, *humaneval_datasets, *sanitized_mbpp_datasets, *math_datasets, *mathbench_datasets, *ifeval_datasets]
-datasets = [*gsm8k_datasets]
+LCBCodeGeneration_dataset['n'] = 1  # greedy decoding (top_k=1) makes repeats redundant
+datasets = [*humaneval_datasets, LCBCodeGeneration_dataset, *math_datasets, *gsm8k_datasets]
 for dataset in datasets:
     dataset['infer_cfg']['inferencer']['batch_size'] = 1 # only support batchsize=1 up to now
 
 # model
 model_configs = [
-    # ("SDAR-1.7B-Chat-b4-thr0_95", "/xxx/Models/SDAR/SDAR-1.7B-Chat", 4, 0.95, 1),
-    ("SDAR-1.7B-Chat-b4-thr1_00", "xxx/Models/SDAR/SDAR-1.7B-Chat", 4, 1.0, 1),
-    # ("SDAR-4B-Chat-b4-thr0_95", "/xxx/Models/SDAR/SDAR-4B-Chat", 4, 0.95, 1),
-    # ("SDAR-4B-Chat-b4-thr1_00", "/xxx/Models/SDAR/SDAR-4B-Chat", 4, 1.0, 1),
-    # ("SDAR-8B-Chat-b4-thr0_95", "/xxx/Models/SDAR/SDAR-8B-Chat", 4, 0.95, 1),
-    # ("SDAR-8B-Chat-b4-thr1_00", "/xxx/Models/SDAR/SDAR-8B-Chat", 4, 1.0, 1),
-    # ("SDAR-30B-A3B-Chat-b4-thr0_95", "/xxx/Models/SDAR/SDAR-30B-A3B-Chat", 4, 0.95, 1),
-    # ("SDAR-30B-A3B-Chat-b4-thr1_00", "/xxx/Models/SDAR/SDAR-30B-A3B-Chat", 4, 1.0, 1)
+    ("SDAR-4B-Chat-b4-thr0_95", "/scratch/user/jacob.a.helwig_tamu.edu/traceRL_data/JetLM/SDAR-4B-Chat", 4, 0.95, 1),
 ]
 models = []
 for abbr, path, block_length, threshold, num_gpus in model_configs:
